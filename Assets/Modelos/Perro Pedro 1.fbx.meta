@@ -1,14 +1,11 @@
 fileFormatVersion: 2
-guid: baab7f78a9ac2dd498292e7894a88661
+guid: ba4684c97f876d248b6f003299ed9442
 ModelImporter:
   serializedVersion: 19300
-  internalIDToNameTable:
-  - first:
-      74: -203655887218126122
-    second: mixamo.com
+  internalIDToNameTable: []
   externalObjects: {}
   materials:
-    materialImportMode: 2
+    materialImportMode: 1
     materialName: 0
     materialSearch: 1
     materialLocation: 1
