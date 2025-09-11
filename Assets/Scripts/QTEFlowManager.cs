@@ -254,38 +254,23 @@ public class QTEFlowManager : MonoBehaviour
             case 5:
                 tiempoActual += Time.deltaTime;
 
-                float incrementoQTE3 = 0f;
                 float r2Value = controller.rightTrigger.ReadValue();
-                float l2Value = controller.leftTrigger.ReadValue();
+                bool l1Pressed = controller.leftShoulder.wasPressedThisFrame;
 
-                float progresoAnteriorQTE3 = progreso;
+                float incrementoQTE3 = 0f;
 
-                if (progreso < 0.5f)
+                if (r2Value > 0.5f)
                 {
-                    if (r2Value > 0.5f && l2Value < 0.1f)
+                    incrementoQTE3 += 0.05f * Time.deltaTime; // Avance base más lento
+
+                    if (l1Pressed)
                     {
-                        incrementoQTE3 = 0.4f * Time.deltaTime;
-                    }
-                    else
-                    {
-                        incrementoQTE3 = -0.2f * Time.deltaTime;
+                        incrementoQTE3 += 0.03f; // Avance extra más significativo por pulsación
                     }
                 }
                 else
                 {
-                    if (r2Value > 0.5f && l2Value > 0.5f)
-                    {
-                        incrementoQTE3 = 0.4f * Time.deltaTime;
-
-                        if (progresoAnteriorQTE3 < 0.5f)
-                        {
-                            incrementoQTE3 = Mathf.Max(incrementoQTE3, 0f);
-                        }
-                    }
-                    else
-                    {
-                        incrementoQTE3 = -0.2f * Time.deltaTime;
-                    }
+                    incrementoQTE3 = 0f;
                 }
 
                 progreso = Mathf.Clamp01(progreso + incrementoQTE3);
@@ -303,6 +288,7 @@ public class QTEFlowManager : MonoBehaviour
                     GameOver();
                 }
                 break;
+
         }
     }
 
