@@ -6439,7 +6439,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!320 &922407817
 PlayableDirector:
   m_ObjectHideFlags: 0
@@ -11102,6 +11102,8 @@ PlayableDirector:
     value: {fileID: 1146240180}
   - key: {fileID: -5524594617817089698, guid: 49c6b2e2badffae4795c74d26247b1e5, type: 2}
     value: {fileID: 1823213322}
+  - key: {fileID: -2436570381504626716, guid: 49c6b2e2badffae4795c74d26247b1e5, type: 2}
+    value: {fileID: 0}
   m_ExposedReferences:
     m_References: []
 --- !u!1001 &1555335080
