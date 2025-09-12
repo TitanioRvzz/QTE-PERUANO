@@ -40,16 +40,16 @@ public class QTEFlowManager : MonoBehaviour
     public string molestadoBoolParam = "Molestado";
 
     public Animator qte2Animator;
-    public string qte2BoolParam = "QTE 2";
-    public string qte2FinalBool = "Levantarse";
+    public string qte2BoolParam = "QTE2Activo";       // Cambiado para evitar espacios
+    public string qte2FinalTrigger = "Levantarse";    // Trigger
 
     public Animator qte3Animator;
-    public string qte3BoolParam = "QTE 3";
-    public string qte3FinalBool = "Recoger";
+    public string qte3BoolParam = "QTE3Activo";       // Cambiado para evitar espacios
+    public string qte3FinalTrigger = "Recoger";       // Trigger
 
     public Animator qte4Animator;
-    public string qte4BoolParam = "QTE 4";
-    public string qte4FinalBool = "Golpear";
+    public string qte4BoolParam = "QTE4Activo";       // Cambiado para evitar espacios
+    public string qte4FinalTrigger = "Golpear";       // Trigger
 
     [Header("Timelines")]
     public PlayableDirector escena1Timeline;
@@ -160,8 +160,9 @@ public class QTEFlowManager : MonoBehaviour
                 {
                     if (qte2Animator != null)
                     {
+                        Debug.Log("Activando animación final Levantarse");
                         qte2Animator.SetBool(qte2BoolParam, false);
-                        qte2Animator.SetBool(qte2FinalBool, true);
+                        qte2Animator.SetTrigger(qte2FinalTrigger);
                     }
                     ActivarSolo(escena3);
                     if (escena3Timeline != null)
@@ -189,8 +190,9 @@ public class QTEFlowManager : MonoBehaviour
                 {
                     if (qte3Animator != null)
                     {
+                        Debug.Log("Activando animación final Recoger");
                         qte3Animator.SetBool(qte3BoolParam, false);
-                        qte3Animator.SetBool(qte3FinalBool, true);
+                        qte3Animator.SetTrigger(qte3FinalTrigger);
                     }
                     ActivarSolo(escena4);
                     if (escena4Timeline != null)
@@ -220,8 +222,9 @@ public class QTEFlowManager : MonoBehaviour
                 {
                     if (qte4Animator != null)
                     {
+                        Debug.Log("Activando animación final Golpear");
                         qte4Animator.SetBool(qte4BoolParam, false);
-                        qte4Animator.SetBool(qte4FinalBool, true);
+                        qte4Animator.SetTrigger(qte4FinalTrigger);
                     }
                     if (barraActual != null) barraActual.gameObject.SetActive(false);
                     Victoria();
@@ -309,6 +312,7 @@ public class QTEFlowManager : MonoBehaviour
 
     void OnEscena3Terminada(PlayableDirector director)
     {
+        Debug.Log("Escena 3 Terminada. Transicionando a QTE3.");
         ActivarSolo(qte3);
         IniciarQTE(barraQTE3);
         if (qte3Animator != null) qte3Animator.SetBool(qte3BoolParam, true);
@@ -317,6 +321,7 @@ public class QTEFlowManager : MonoBehaviour
 
     void OnEscena4Terminada(PlayableDirector director)
     {
+        Debug.Log("Escena 4 Terminada. Transicionando a QTE4.");
         ActivarSolo(qte4);
         IniciarQTE(barraQTE4);
         if (qte4Animator != null) qte4Animator.SetBool(qte4BoolParam, true);
