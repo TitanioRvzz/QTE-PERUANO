@@ -1,6 +1,7 @@
 ﻿using UnityEngine.SceneManagement;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Audio;
 
 public class MenuManager : MonoBehaviour
 {
@@ -15,20 +16,23 @@ public class MenuManager : MonoBehaviour
 
     private string previousScene = "Menu";
     private bool isPaused = false;
+    public AudioMixer audioMixer;
 
     void Start()
     {
-        
         if (pausePanel != null)
             pausePanel.SetActive(false);
         if (settingsPanel != null)
             settingsPanel.SetActive(false);
-
-       
         sfxSlider.value = PlayerPrefs.GetFloat("SFXVolume", 1f);
         bgmSlider.value = PlayerPrefs.GetFloat("BGMVolume", 1f);
         masterSlider.value = PlayerPrefs.GetFloat("MasterVolume", 1f);
+        audioMixer.SetFloat("SFXVolume", Mathf.Lerp(-80f, 0f, sfxSlider.value));
+        audioMixer.SetFloat("BGMVolume", Mathf.Lerp(-80f, 0f, bgmSlider.value));
+        audioMixer.SetFloat("MasterVolume", Mathf.Lerp(-80f, 0f, masterSlider.value));
     }
+
+
 
     void Update()
     {
@@ -125,25 +129,22 @@ public class MenuManager : MonoBehaviour
     public void SetSFXVolume(float value)
     {
         PlayerPrefs.SetFloat("SFXVolume", value);
-       
+        float dB = Mathf.Lerp(-80f, 0f, value);
+        audioMixer.SetFloat("SFXVolume", dB);
     }
-
     public void SetBGMVolume(float value)
     {
         PlayerPrefs.SetFloat("BGMVolume", value);
-        
+        float dB = Mathf.Lerp(-80f, 0f, value);
+        audioMixer.SetFloat("BGMVolume", dB);
     }
-
     public void SetMasterVolume(float value)
     {
         PlayerPrefs.SetFloat("MasterVolume", value);
-        
+        float dB = Mathf.Lerp(-80f, 0f, value);
+        audioMixer.SetFloat("MasterVolume", dB);
     }
 
-    public void ToggleFullScreen()
-    {
-        Screen.fullScreen = !Screen.fullScreen;
-    }
 }
 
 

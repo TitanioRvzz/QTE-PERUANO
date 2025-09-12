@@ -59,7 +59,7 @@ AudioMixerController:
   - guid: d6969f5ae9046334a89168cfc684bdbb
     name: MasterVolume
   - guid: 22bf64d8cd77db246a645ee335416aa7
-    name: MyExposedParam 1
+    name: SFXVolume
   m_AudioMixerGroupViews:
   - guids:
     - eb47c67eddb0fe242b05d0041772d7f9
@@ -112,7 +112,10 @@ AudioMixerSnapshotController:
   m_Name: Snapshot
   m_AudioMixer: {fileID: 24100000}
   m_SnapshotID: fc318c37f8140394190b7726bab0b040
-  m_FloatValues: {}
+  m_FloatValues:
+    22bf64d8cd77db246a645ee335416aa7: -0.27209902
+    8a47ba49cde36d6429ee9551ce575791: -0.08374829
+    d6969f5ae9046334a89168cfc684bdbb: 0.04171297
   m_TransitionOverrides: {}
 --- !u!244 &3684847481608751722
 AudioMixerEffectController:
