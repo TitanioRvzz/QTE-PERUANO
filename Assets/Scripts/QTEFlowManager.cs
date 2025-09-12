@@ -24,6 +24,9 @@ public class QTEFlowManager : MonoBehaviour
     public GameObject gameOverScreen;
     public GameObject victoriaScreen;
 
+    [Header("UI QTE2")]
+    public GameObject imagenMitadQTE2;  // Imagen que se activa al llegar a la mitad del QTE2
+
     [Header("Colores de la barra")]
     public Color colorInicial = Color.blue;
     public Color colorAdvertencia = Color.red;
@@ -64,6 +67,9 @@ public class QTEFlowManager : MonoBehaviour
     private Image barraActual;
     private int movimientosQTE4 = 0;
     private int ultimaDireccionQTE4 = 0;
+
+    // Variable para controlar activación única de la imagen en QTE2
+    private bool imagenQTE2Activada = false;
 
     void Start()
     {
@@ -171,7 +177,19 @@ public class QTEFlowManager : MonoBehaviour
                         escena3Timeline.Play();
                     }
                     fase = 4;
+                    imagenQTE2Activada = false; // reset para siguiente vez
+                    if (imagenMitadQTE2 != null)
+                        imagenMitadQTE2.SetActive(false); // ocultar al completar
                 });
+
+                // Activar imagen al llegar a la mitad
+                if (!imagenQTE2Activada && progreso >= 0.5f)
+                {
+                    imagenQTE2Activada = true;
+                    if (imagenMitadQTE2 != null)
+                        imagenMitadQTE2.SetActive(true);
+                    Debug.Log("Imagen mitad QTE2 activada");
+                }
                 break;
 
             case 5:
@@ -307,6 +325,8 @@ public class QTEFlowManager : MonoBehaviour
         ActivarSolo(qte2);
         IniciarQTE(barraQTE2);
         if (qte2Animator != null) qte2Animator.SetBool(qte2BoolParam, true);
+        if (imagenMitadQTE2 != null)
+            imagenMitadQTE2.SetActive(false); // Asegura que la imagen esté oculta al iniciar QTE2
         fase = 3;
     }
 
@@ -328,6 +348,7 @@ public class QTEFlowManager : MonoBehaviour
         fase = 7;
     }
 }
+
 
 
 
