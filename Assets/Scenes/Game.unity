@@ -38,7 +38,7 @@ RenderSettings:
   m_ReflectionIntensity: 1
   m_CustomReflection: {fileID: 0}
   m_Sun: {fileID: 705507994}
-  m_IndirectSpecularColor: {r: 0.44657874, g: 0.49641275, b: 0.5748172, a: 1}
+  m_IndirectSpecularColor: {r: 0.44657898, g: 0.4964133, b: 0.5748178, a: 1}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3
 LightmapSettings:
@@ -6439,7 +6439,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!320 &922407817
 PlayableDirector:
   m_ObjectHideFlags: 0
@@ -6479,6 +6479,10 @@ PlayableDirector:
     value: {fileID: 19792341}
   - key: {fileID: 5818574236507567656, guid: 09a63438bd46a3249a01e9c0eed92de9, type: 2}
     value: {fileID: 1948392309}
+  - key: {fileID: 991588230552369938, guid: 09a63438bd46a3249a01e9c0eed92de9, type: 2}
+    value: {fileID: 19792342}
+  - key: {fileID: -1276490467447154156, guid: 09a63438bd46a3249a01e9c0eed92de9, type: 2}
+    value: {fileID: 0}
   m_ExposedReferences:
     m_References: []
 --- !u!4 &922407818
@@ -7148,7 +7152,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!320 &971116489
 PlayableDirector:
   m_ObjectHideFlags: 0
@@ -7213,6 +7217,8 @@ PlayableDirector:
   - key: {fileID: 7202461012075521459, guid: 1cd60e12e50895f439545dcc8b0efdd1, type: 2}
     value: {fileID: 0}
   - key: {fileID: 1987853335719053999, guid: 1cd60e12e50895f439545dcc8b0efdd1, type: 2}
+    value: {fileID: 0}
+  - key: {fileID: 7994012437424797782, guid: 1cd60e12e50895f439545dcc8b0efdd1, type: 2}
     value: {fileID: 0}
   m_ExposedReferences:
     m_References: []
