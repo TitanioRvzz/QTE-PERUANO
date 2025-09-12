@@ -5,29 +5,55 @@ using UnityEngine.Playables;
 
 public class QTEFlowManager : MonoBehaviour
 {
+    [Header("Secuencia de Escenas y QTEs (Paneles del Canvas)")]
     public GameObject escena1;
     public GameObject qte1;
     public GameObject escena2;
     public GameObject qte2;
     public GameObject escena3;
     public GameObject qte3;
+    public GameObject escena4;
+    public GameObject qte4;
     public GameObject escenaFinal;
 
-    public PlayableDirector escena1Timeline;
-    public PlayableDirector escena2Timeline;
-    public PlayableDirector escena3Timeline;
-
+    [Header("UI de QTE")]
     public Image barraQTE1;
     public Image barraQTE2;
     public Image barraQTE3;
+    public Image barraQTE4;
     public GameObject gameOverScreen;
     public GameObject victoriaScreen;
 
+    [Header("Colores de la barra")]
     public Color colorInicial = Color.blue;
     public Color colorAdvertencia = Color.red;
 
+    [Header("Config")]
+    public float tiempoEntreEscenas = 2f;
     public float tiempoMaxQTE = 10f;
-    public float tiempoEscenaIntermedia = 2f;
+    public int movimientosObjetivoQTE4 = 6;
+
+    [Header("Animaciones QTE (imágenes)")]
+    public Animator qte1Animator;
+    public string qte1BoolParam = "Zamarrear";
+
+    public Animator qte2Animator;
+    public string qte2TriggerLoop = "QTE 2";
+    public string qte2TriggerFinal = "Levantarse";
+
+    public Animator qte3Animator;
+    public string qte3TriggerLoop = "QTE 3";
+    public string qte3TriggerFinal = "Recoger";
+
+    public Animator qte4Animator;
+    public string qte4TriggerLoop = "QTE 4";
+    public string qte4TriggerFinal = "Golpear";
+
+    [Header("Timelines (opcional)")]
+    public PlayableDirector escena1Timeline;
+    public PlayableDirector escena2Timeline;
+    public PlayableDirector escena3Timeline;
+    public PlayableDirector escena4Timeline;
 
     private Gamepad controller;
     private int fase = 0;
@@ -35,16 +61,9 @@ public class QTEFlowManager : MonoBehaviour
     private float progreso = 0f;
     private Image barraActual;
 
-    public Animator qte1Animator;
-    public string qte1BoolParam = "Zamarrear";
-    public Animator qte1ImagenAnimator;
-    public string qte1ImagenBool = "Rumble";
-
-    public Animator qte2Animator;
-    public string qte2BoolParam = "QTE 2";
-    public string qte2TriggerParam = "Levantarse";
-
-    private bool levantarseEnCurso = false;
+    // Para QTE4
+    private int movimientosQTE4 = 0;
+    private int ultimaDireccionQTE4 = 0;
 
     void Start()
     {
@@ -52,33 +71,19 @@ public class QTEFlowManager : MonoBehaviour
 
         ActivarSolo(escena1);
 
+        if (gameOverScreen != null) gameOverScreen.SetActive(false);
+        if (victoriaScreen != null) victoriaScreen.SetActive(false);
+
+        fase = 0;
+        tiempoActual = 0f;
+        progreso = 0f;
+        movimientosQTE4 = 0;
+
         if (escena1Timeline != null)
         {
             escena1Timeline.stopped += OnEscena1Terminada;
             escena1Timeline.Play();
         }
-
-        if (escena2Timeline != null)
-        {
-            escena2Timeline.stopped += OnEscena2Terminada;
-        }
-
-        if (escena3Timeline != null)
-        {
-            escena3Timeline.stopped += OnEscena3Terminada;
-        }
-
-        if (gameOverScreen != null) gameOverScreen.SetActive(false);
-        if (victoriaScreen != null) victoriaScreen.SetActive(false);
-
-        if (escena3 != null) escena3.SetActive(false);
-        if (qte3 != null) qte3.SetActive(false);
-
-        fase = 0;
-        tiempoActual = 0f;
-        progreso = 0f;
-
-        Time.timeScale = 1f;
     }
 
     void Update()
@@ -91,7 +96,8 @@ public class QTEFlowManager : MonoBehaviour
             catch { return; }
         }
 
-        if ((fase == 1 || fase == 3 || fase == 5) && barraActual != null)
+        // Colores de advertencia (agregado fase 7 también)
+        if ((fase == 1 || fase == 3 || fase == 5 || fase == 7) && barraActual != null)
         {
             float tiempoRestante = tiempoMaxQTE - tiempoActual;
             if (tiempoRestante < tiempoMaxQTE * 0.25f)
@@ -107,179 +113,122 @@ public class QTEFlowManager : MonoBehaviour
 
         switch (fase)
         {
-            case 1:
-                tiempoActual += Time.deltaTime;
-
-                Quaternion rot = DS4.getRotation();
-                Vector3 euler = rot.eulerAngles;
-                float movimiento = Mathf.Abs(euler.x);
-
-                if (movimiento > 5f)
+            case 1: // QTE1 (Zamarrear)
+                EjecutarQTE(() =>
                 {
-                    progreso += 0.5f * Time.deltaTime;
-                    if (qte1Animator != null) qte1Animator.SetBool(qte1BoolParam, true);
-                    if (qte1ImagenAnimator != null) qte1ImagenAnimator.SetBool(qte1ImagenBool, true);
-                }
-                else
+                    Quaternion rot = DS4.getRotation();
+                    Vector3 euler = rot.eulerAngles;
+                    float movimiento = Mathf.Abs(euler.x);
+
+                    if (qte1Animator != null)
+                        qte1Animator.SetBool(qte1BoolParam, movimiento > 5f);
+
+                    return movimiento > 5f ? 0.5f * Time.deltaTime : -0.3f * Time.deltaTime;
+                },
+                () =>
                 {
-                    progreso -= 0.3f * Time.deltaTime;
-                    if (qte1Animator != null) qte1Animator.SetBool(qte1BoolParam, false);
-                    if (qte1ImagenAnimator != null) qte1ImagenAnimator.SetBool(qte1ImagenBool, false);
-                }
-
-                progreso = Mathf.Clamp01(progreso);
-
-                if (barraActual != null)
-                    barraActual.fillAmount = progreso;
-
-                if (progreso >= 1f)
-                {
-                    if (qte1Animator != null) qte1Animator.SetBool(qte1BoolParam, false);
-                    if (qte1ImagenAnimator != null) qte1ImagenAnimator.SetBool(qte1ImagenBool, false);
+                    if (qte1Animator != null)
+                        qte1Animator.SetBool(qte1BoolParam, false);
 
                     ActivarSolo(escena2);
-                    fase = 2;
-                    tiempoActual = 0f;
-
                     if (escena2Timeline != null)
                     {
+                        escena2Timeline.stopped += OnEscena2Terminada;
                         escena2Timeline.Play();
                     }
-                }
-                else if (tiempoActual >= tiempoMaxQTE)
-                {
-                    GameOver();
-                }
+                    fase = 2;
+                    tiempoActual = 0f;
+                });
                 break;
 
-            case 2:
-                if (escena2Timeline == null)
+            case 3: // QTE2 (stick arriba → mitad → stick arriba + dpad abajo)
+                EjecutarQTE(() =>
                 {
-                    tiempoActual += Time.deltaTime;
-                    if (tiempoActual > tiempoEscenaIntermedia)
+                    float incremento = 0f;
+
+                    if (progreso < 0.5f)
                     {
-                        ActivarSolo(qte2);
-                        IniciarQTE(barraQTE2);
-                        fase = 3;
-                        tiempoActual = 0f;
+                        if (controller.rightStick.ReadValue().y > 0.3f && !controller.dpad.down.isPressed)
+                            incremento = 0.3f * Time.deltaTime;
+                        else if (controller.dpad.down.isPressed)
+                            incremento = -0.4f * Time.deltaTime;
+                        else
+                            incremento = -0.2f * Time.deltaTime;
                     }
-                }
-                break;
-
-            case 3:
-                tiempoActual += Time.deltaTime;
-
-                float incremento = 0f;
-
-                float rightY = controller.rightStick.ReadValue().y;
-                Vector2 dpad = controller.dpad.ReadValue();
-
-                if (progreso < 0.5f)
-                {
-                    if (rightY > 0.5f && dpad.y > -0.5f)
-                        incremento = 0.3f * Time.deltaTime;
                     else
-                        incremento = -0.2f * Time.deltaTime;
-                }
-                else
-                {
-                    if (rightY > 0.5f && dpad.y < -0.5f)
-                        incremento = 0.3f * Time.deltaTime;
-                    else
-                        incremento = -0.2f * Time.deltaTime;
-                }
-
-                float progresoAnterior = progreso;
-                progreso = Mathf.Clamp01(progreso + incremento);
-
-                if (barraActual != null)
-                    barraActual.fillAmount = progreso;
-
-                if (qte2Animator != null)
-                {
-                    qte2Animator.SetBool(qte2BoolParam, true);
-
-                    AnimatorStateInfo state = qte2Animator.GetCurrentAnimatorStateInfo(0);
-                    if (state.IsName("Levantarse") && state.normalizedTime >= 1f)
                     {
-                        levantarseEnCurso = false;
+                        if (controller.rightStick.ReadValue().y > 0.3f && controller.dpad.down.isPressed)
+                            incremento = 0.3f * Time.deltaTime;
+                        else
+                            incremento = -0.2f * Time.deltaTime;
                     }
 
-                    if (progreso > progresoAnterior)
-                    {
-                        if (!levantarseEnCurso)
-                        {
-                            qte2Animator.SetTrigger(qte2TriggerParam);
-                            levantarseEnCurso = true;
-                        }
-                    }
-                }
-
-                if (progreso >= 1f)
+                    return incremento;
+                },
+                () =>
                 {
-                    if (barraActual != null) barraActual.gameObject.SetActive(false);
-
                     if (qte2Animator != null)
-                        qte2Animator.SetBool(qte2BoolParam, false);
+                        qte2Animator.SetTrigger(qte2TriggerFinal);
 
                     ActivarSolo(escena3);
-                    fase = 4;
-                    tiempoActual = 0f;
-
                     if (escena3Timeline != null)
                     {
+                        escena3Timeline.stopped += OnEscena3Terminada;
                         escena3Timeline.Play();
                     }
-                }
-                else if (tiempoActual >= tiempoMaxQTE)
-                {
-                    GameOver();
-                }
+                    fase = 4;
+                });
                 break;
 
-            case 4:
-                if (escena3Timeline == null)
+            case 5: // QTE3 (R2 lento + L1 rápido)
+                EjecutarQTE(() =>
                 {
-                    tiempoActual += Time.deltaTime;
-                    if (tiempoActual > tiempoEscenaIntermedia)
+                    float incremento = 0f;
+                    if (controller.rightTrigger.isPressed)
+                        incremento += 0.1f * Time.deltaTime;
+                    if (controller.leftShoulder.wasPressedThisFrame)
+                        incremento += 0.05f;
+                    if (!controller.rightTrigger.isPressed && !controller.leftShoulder.isPressed)
+                        incremento -= 0.2f * Time.deltaTime;
+                    return incremento;
+                },
+                () =>
+                {
+                    if (qte3Animator != null)
+                        qte3Animator.SetTrigger(qte3TriggerFinal);
+
+                    ActivarSolo(escena4);
+                    if (escena4Timeline != null)
                     {
-                        ActivarSolo(qte3);
-                        IniciarQTE(barraQTE3);
-                        fase = 5;
-                        tiempoActual = 0f;
+                        escena4Timeline.stopped += OnEscena4Terminada;
+                        escena4Timeline.Play();
                     }
-                }
+                    fase = 6;
+                });
                 break;
 
-            case 5:
+            case 7: // QTE4 (joystick izquierdo izquierda-derecha)
                 tiempoActual += Time.deltaTime;
 
-                float r2Value = controller.rightTrigger.ReadValue();
-                bool l1Pressed = controller.leftShoulder.wasPressedThisFrame;
+                float ejeX = controller.leftStick.ReadValue().x;
+                int direccionActual = 0;
+                if (ejeX > 0.3f) direccionActual = 1;
+                else if (ejeX < -0.3f) direccionActual = -1;
 
-                float incrementoQTE3 = 0f;
-
-                if (r2Value > 0.5f)
+                if (direccionActual != 0 && direccionActual != ultimaDireccionQTE4)
                 {
-                    incrementoQTE3 += 0.05f * Time.deltaTime; // Avance base más lento
+                    movimientosQTE4++;
+                    ultimaDireccionQTE4 = direccionActual;
 
-                    if (l1Pressed)
-                    {
-                        incrementoQTE3 += 0.03f; // Avance extra más significativo por pulsación
-                    }
-                }
-                else
-                {
-                    incrementoQTE3 = 0f;
+                    if (barraActual != null)
+                        barraActual.fillAmount = (float)movimientosQTE4 / movimientosObjetivoQTE4;
                 }
 
-                progreso = Mathf.Clamp01(progreso + incrementoQTE3);
-
-                if (barraActual != null)
-                    barraActual.fillAmount = progreso;
-
-                if (progreso >= 1f)
+                if (movimientosQTE4 >= movimientosObjetivoQTE4)
                 {
+                    if (qte4Animator != null)
+                        qte4Animator.SetTrigger(qte4TriggerFinal);
+
                     if (barraActual != null) barraActual.gameObject.SetActive(false);
                     Victoria();
                 }
@@ -288,31 +237,10 @@ public class QTEFlowManager : MonoBehaviour
                     GameOver();
                 }
                 break;
-
         }
     }
 
-    void OnEscena1Terminada(PlayableDirector director)
-    {
-        ActivarSolo(qte1);
-        IniciarQTE(barraQTE1);
-        fase = 1;
-    }
-
-    void OnEscena2Terminada(PlayableDirector director)
-    {
-        ActivarSolo(qte2);
-        IniciarQTE(barraQTE2);
-        fase = 3;
-    }
-
-    void OnEscena3Terminada(PlayableDirector director)
-    {
-        ActivarSolo(qte3);
-        IniciarQTE(barraQTE3);
-        fase = 5;
-    }
-
+    // --- Helpers ---
     void IniciarQTE(Image barra)
     {
         progreso = 0f;
@@ -326,6 +254,26 @@ public class QTEFlowManager : MonoBehaviour
         }
     }
 
+    void EjecutarQTE(System.Func<float> actualizar, System.Action alCompletar)
+    {
+        tiempoActual += Time.deltaTime;
+        progreso += actualizar();
+        progreso = Mathf.Clamp01(progreso);
+
+        if (barraActual != null)
+            barraActual.fillAmount = progreso;
+
+        if (progreso >= 1f)
+        {
+            if (barraActual != null) barraActual.gameObject.SetActive(false);
+            alCompletar();
+        }
+        else if (tiempoActual >= tiempoMaxQTE)
+        {
+            GameOver();
+        }
+    }
+
     void ActivarSolo(GameObject target)
     {
         if (escena1 != null) escena1.SetActive(false);
@@ -334,6 +282,8 @@ public class QTEFlowManager : MonoBehaviour
         if (qte2 != null) qte2.SetActive(false);
         if (escena3 != null) escena3.SetActive(false);
         if (qte3 != null) qte3.SetActive(false);
+        if (escena4 != null) escena4.SetActive(false);
+        if (qte4 != null) qte4.SetActive(false);
         if (escenaFinal != null) escenaFinal.SetActive(false);
 
         if (target != null) target.SetActive(true);
@@ -343,21 +293,50 @@ public class QTEFlowManager : MonoBehaviour
     {
         if (gameOverScreen != null) gameOverScreen.SetActive(true);
         fase = -1;
-        Time.timeScale = 0f;
     }
 
     void Victoria()
     {
         if (victoriaScreen != null) victoriaScreen.SetActive(true);
         fase = -1;
-        Time.timeScale = 0f;
     }
 
-    public void OnLevantarseAnimationEnd()
+    // --- Timelines ---
+    void OnEscena1Terminada(PlayableDirector director)
     {
-        levantarseEnCurso = false;
+        ActivarSolo(qte1);
+        IniciarQTE(barraQTE1);
+        if (qte1Animator != null) qte1Animator.SetBool(qte1BoolParam, false);
+        fase = 1;
+    }
+
+    void OnEscena2Terminada(PlayableDirector director)
+    {
+        ActivarSolo(qte2);
+        IniciarQTE(barraQTE2);
+        if (qte2Animator != null) qte2Animator.SetTrigger(qte2TriggerLoop);
+        fase = 3;
+    }
+
+    void OnEscena3Terminada(PlayableDirector director)
+    {
+        ActivarSolo(qte3);
+        IniciarQTE(barraQTE3);
+        if (qte3Animator != null) qte3Animator.SetTrigger(qte3TriggerLoop);
+        fase = 5;
+    }
+
+    void OnEscena4Terminada(PlayableDirector director)
+    {
+        ActivarSolo(qte4);
+        IniciarQTE(barraQTE4);
+        if (qte4Animator != null) qte4Animator.SetTrigger(qte4TriggerLoop);
+        fase = 7;
     }
 }
+
+
+
 
 
 
