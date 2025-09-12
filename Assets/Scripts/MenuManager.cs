@@ -13,7 +13,7 @@ public class MenuManager : MonoBehaviour
     public Slider bgmSlider;
     public Slider masterSlider;
 
-    private string previousScene = "MainMenu";
+    private string previousScene = "Menu";
     private bool isPaused = false;
 
     void Start()
@@ -54,8 +54,8 @@ public class MenuManager : MonoBehaviour
 
     public void OpenSettingsFromMenu()
     {
-        previousScene = "MainMenu";
-        SceneManager.LoadScene("Settings");
+        previousScene = "Menu";
+        SceneManager.LoadScene("Config");
     }
 
     public void QuitGame()
@@ -102,7 +102,7 @@ public class MenuManager : MonoBehaviour
     public void ReturnToMainMenu()
     {
         Time.timeScale = 1f; 
-        SceneManager.LoadScene("MainMenu");
+        SceneManager.LoadScene("Menu");
     }
 
     // --- CONFIGURACIONES ---
