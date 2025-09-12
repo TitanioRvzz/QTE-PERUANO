@@ -210,6 +210,10 @@ public class QTEFlowManager : MonoBehaviour
             case 7: // QTE4 (joystick izquierdo izquierda-derecha)
                 tiempoActual += Time.deltaTime;
 
+                // 🔥 forzar siempre la animación loop
+                if (qte4Animator != null)
+                    qte4Animator.SetTrigger(qte4TriggerLoop);
+
                 float ejeX = controller.leftStick.ReadValue().x;
                 int direccionActual = 0;
                 if (ejeX > 0.3f) direccionActual = 1;
@@ -237,6 +241,7 @@ public class QTEFlowManager : MonoBehaviour
                     GameOver();
                 }
                 break;
+
         }
     }
 
